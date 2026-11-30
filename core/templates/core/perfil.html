@@ -11,7 +11,7 @@
 
 {% block content %}
 
-<main class="main-content full-width">
+<div class="full-width">
 
     <!-- CARD DO PERFIL -->
     <section class="profile-card">
@@ -95,7 +95,7 @@
                         {% if resenha.livro.capa %}
                             <img src="{{ resenha.livro.capa }}" alt="Capa de {{ resenha.livro.titulo }}">
                         {% else %}
-                            <span>{{ resenha.livro.titulo }}</span>
+                            <i data-lucide="book-open"></i>
                         {% endif %}
 
                     </div>
@@ -148,7 +148,7 @@
 
     </section>
 
-</main>
+</div>
 
 <script>
 function mostrarAba(aba, botao) {
