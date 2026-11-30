@@ -223,7 +223,7 @@
                             {% if resenha.livro.capa %}
                                 <img src="{{ resenha.livro.capa }}" alt="Capa de {{ resenha.livro.titulo }}">
                             {% else %}
-                                <span>{{ resenha.livro.titulo }}</span>
+                                <i data-lucide="book-open"></i>
                             {% endif %}
 
                         </div>
@@ -334,8 +334,7 @@
                                 {% if livro.capa %}
                                     <img src="{{ livro.capa }}" alt="Capa de {{ livro.titulo }}">
                                 {% else %}
-                                    <span>{{ livro.titulo }}</span>
-                                    <small>{{ livro.autor }}</small>
+                                    <i data-lucide="book-open"></i>
                                 {% endif %}
 
                             </div>
