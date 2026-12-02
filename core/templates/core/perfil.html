@@ -140,6 +140,8 @@
                     {{ resenha.texto }}
                 </p>
 
+                {% include "core/_curtir.html" %}
+
                 <!-- DATA -->
                 <small>{{ resenha.data_publicacao|date:"d/m/Y" }}</small>
 

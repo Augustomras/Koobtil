@@ -128,7 +128,13 @@ class Resenha(models.Model):
         verbose_name="Livro"
     )
 
-    texto = models.TextField(verbose_name="Resenha")
+    texto = models.TextField(max_length=1000, verbose_name="Resenha")
+
+    curtidas = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        blank=True,
+        related_name='resenhas_curtidas'
+    )
 
     avaliacao = models.PositiveSmallIntegerField(
         verbose_name="Avaliação"

@@ -130,6 +130,7 @@
             <div class="form-group">
                 <label for="{{ form.texto.id_for_label }}">Sua resenha</label>
                 {{ form.texto }}
+                <small>Máximo de 1000 caracteres.</small>
                 {{ form.texto.errors }}
             </div>
 
@@ -265,6 +266,8 @@
                 <p class="review-text">
                     {{ resenha.texto }}
                 </p>
+
+                {% include "core/_curtir.html" %}
 
             </div>
 

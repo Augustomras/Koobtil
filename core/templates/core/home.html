@@ -150,7 +150,7 @@
         <section class="section">
 
             <div class="section-header">
-                <h3>Resenhas recentes</h3>
+                <h3>Resenhas em destaque</h3>
             </div>
 
             {% for resenha in resenhas %}
@@ -258,6 +258,8 @@
                     <p class="review-text">
                         {{ resenha.texto }}
                     </p>
+
+                    {% include "core/_curtir.html" %}
 
                     <!-- DENUNCIAR RESENHA -->
                     {% if resenha.usuario != request.user %}

@@ -144,7 +144,22 @@ class LivroForm(forms.ModelForm):
         return dados
 
 
+class TextoResenhaField(forms.CharField):
+
+    def to_python(self, value):
+        return super().to_python(value).replace(chr(13) + chr(10), chr(10))
+
+
 class ResenhaForm(forms.ModelForm):
+
+    texto = TextoResenhaField(
+        label='Resenha',
+        max_length=1000,
+        widget=forms.Textarea(attrs={
+            'placeholder': 'Escreva uma resenha sobre o livro...',
+            'rows': 4
+        })
+    )
 
     avaliacao = forms.ChoiceField(
         choices=[
@@ -169,10 +184,3 @@ class ResenhaForm(forms.ModelForm):
             'avaliacao',
             'idioma'
         ]
-
-        widgets = {
-            'texto': forms.Textarea(attrs={
-                'placeholder': 'Escreva uma resenha sobre o livro...',
-                'rows': 4
-            })
-        }

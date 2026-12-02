@@ -87,3 +87,24 @@ class FluxoAutenticadoTests(TestCase):
     def test_foto_de_perfil(self):
         self.client.post(reverse('core:perfil'), {'foto': imagem_teste()})
         self.assertContains(self.client.get(reverse('core:perfil')), '/media/perfis/')
+
+    def test_limite_de_caracteres_da_resenha(self):
+        url = reverse('core:detalhe_livro', args=[self.livro.id])
+        dados = {'avaliacao': 5, 'idioma': 'pt'}
+        self.client.post(url, {**dados, 'texto': 'a' * 1001})
+        self.assertFalse(Resenha.objects.exists())
+        self.client.post(url, {**dados, 'texto': 'a' * 498 + chr(13) + chr(10) + 'a' * 501})
+        self.assertTrue(Resenha.objects.exists())
+
+    def test_curtidas_ordenam_resenhas(self):
+        outro = User.objects.create_user('bia', 'bia@example.com', 'senha-forte-123')
+        antiga = Resenha.objects.create(usuario=outro, livro=self.livro, texto='A', avaliacao=5)
+        Resenha.objects.create(usuario=outro, livro=self.livro, texto='B', avaliacao=4)
+        url = reverse('core:curtir_resenha', args=[antiga.id])
+        self.assertEqual(self.client.get(url).status_code, 405)
+        resp = self.client.post(url, {'next': 'https://exemplo.com/'})
+        self.assertEqual(resp['Location'], reverse('core:detalhe_livro', args=[self.livro.id]))
+        resp = self.client.get(resp['Location'])
+        self.assertEqual(resp.context['resenhas'][0], antiga)
+        self.client.post(url)
+        self.assertEqual(antiga.curtidas.count(), 0)

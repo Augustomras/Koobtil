@@ -17,6 +17,7 @@ urlpatterns = [
     path('livro/<int:livro_id>/excluir/', views.excluir_livro, name='excluir_livro'),
     path('livro/<int:livro_id>/', views.detalhe_livro, name='detalhe_livro'),
     path('resenha/<int:resenha_id>/excluir/', views.excluir_resenha, name='excluir_resenha'),
+    path('resenha/<int:resenha_id>/curtir/', views.curtir_resenha, name='curtir_resenha'),
     path('resenha/<int:resenha_id>/editar/', views.editar_resenha, name='editar_resenha'),
     path('livro/<int:livro_id>/favoritar/', views.favoritar_livro, name='favoritar_livro'),
     path('buscar-livros/', views.buscar_livros, name='buscar_livros'),
