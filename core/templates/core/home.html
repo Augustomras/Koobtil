@@ -72,9 +72,7 @@
 
                         <div class="reader-item">
 
-                            <div class="avatar bg-purple">
-                                {{ leitor.username|slice:":2"|upper }}
-                            </div>
+                            {% include "core/_avatar.html" with usuario=leitor classe="avatar bg-purple" %}
 
                             <span>{{ leitor.username }} {% include "core/_bandeira.html" with perfil=leitor.perfil %}</span>
 
@@ -164,9 +162,7 @@
 
                         <div class="user-info">
 
-                            <div class="avatar bg-magenta">
-                                {{ resenha.usuario.username|slice:":2"|upper }}
-                            </div>
+                            {% include "core/_avatar.html" with usuario=resenha.usuario classe="avatar bg-magenta" %}
 
                             <div>
 

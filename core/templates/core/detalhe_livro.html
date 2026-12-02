@@ -190,9 +190,7 @@
 
                     <div class="user-info">
 
-                        <div class="avatar bg-magenta">
-                            {{ resenha.usuario.username|slice:":2"|upper }}
-                        </div>
+                        {% include "core/_avatar.html" with usuario=resenha.usuario classe="avatar bg-magenta" %}
 
                         <div>
                             <div class="user-name">

@@ -9,7 +9,7 @@ import calendar
 from django.utils import timezone #pro desafio 
 from datetime import timedelta #pro dias consecutivos
 
-from .forms import CadastroForm, LivroForm, ResenhaForm, PAISES
+from .forms import CadastroForm, FotoPerfilForm, LivroForm, ResenhaForm, PAISES
 from .models import Livro, Resenha, Perfil, VisualizacaoLivro, Denuncia
 
 from django.views.decorators.http import require_POST # pro negocio de denuncia do admin la 
@@ -368,6 +368,17 @@ def perfil(request):
             'nome_completo': leitor.get_full_name() or leitor.username
         }
     )
+
+    if request.method == 'POST':
+        form = FotoPerfilForm(request.POST, request.FILES, instance=perfil)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Foto de perfil atualizada!")
+        else:
+            messages.error(request, "Envie uma imagem válida de até 2 MB.")
+
+        return redirect('core:perfil')
 
     resenhas = Resenha.objects.filter(
         usuario=leitor

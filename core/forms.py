@@ -93,6 +93,16 @@ PAISES = [
     'Austrália', 'Fiji', 'Nova Zelândia', 'Papua-Nova Guiné'
 ]
 
+class FotoPerfilForm(forms.ModelForm):
+
+    class Meta:
+        model = Perfil
+        fields = ['foto']
+        widgets = {
+            'foto': forms.FileInput(attrs={'accept': 'image/*'})
+        }
+
+
 class LivroForm(forms.ModelForm):
 
     pais_origem = forms.CharField(

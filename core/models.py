@@ -39,6 +39,12 @@ class Perfil(models.Model):
         default='BR'
     )
 
+    foto = models.ImageField(
+        upload_to='perfis/',
+        blank=True,
+        validators=[validar_tamanho_imagem]
+    )
+
     data_criacao = models.DateTimeField(auto_now_add=True)
 
     livros_favoritos = models.ManyToManyField(

@@ -18,9 +18,7 @@
 
         <div class="profile-header-info">
 
-            <div class="avatar avatar-profile bg-purple">
-                {{ leitor.username|slice:":2"|upper }}
-            </div>
+            {% include "core/_avatar.html" with usuario=leitor classe="avatar avatar-profile bg-purple" %}
 
             <div class="profile-details">
                 <h2>{{ perfil.nome_completo }}</h2>
@@ -43,6 +41,13 @@
 
         </div>
 
+        {% if leitor == request.user %}
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <label for="foto">Foto de perfil (até 2 MB)</label>
+                <input type="file" id="foto" name="foto" accept="image/*" required onchange="this.form.submit()">
+            </form>
+        {% endif %}
 
     </section>
 

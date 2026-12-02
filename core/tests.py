@@ -82,3 +82,8 @@ class FluxoAutenticadoTests(TestCase):
         self.assertFalse(Livro.objects.filter(titulo='Iracema').exists())
         self.client.post(reverse('core:adicionar_livro'), {**dados, 'capa_arquivo': imagem_teste()})
         self.assertIn('/media/capas/', Livro.objects.get(titulo='Iracema').capa_url)
+
+    @override_settings(MEDIA_ROOT=tempfile.mkdtemp())
+    def test_foto_de_perfil(self):
+        self.client.post(reverse('core:perfil'), {'foto': imagem_teste()})
+        self.assertContains(self.client.get(reverse('core:perfil')), '/media/perfis/')
