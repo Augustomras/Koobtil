@@ -75,7 +75,9 @@ def home(request):
     ).order_by('-total_favoritos')[:5]
 
     resenhas = ordenar_por_curtidas(
-        Resenha.objects.select_related('usuario', 'livro')
+        Resenha.objects.filter(
+            data_publicacao__gte=timezone.now() - timedelta(days=7)
+        ).select_related('usuario', 'livro')
     )[:5]
 
     Usuario = get_user_model()

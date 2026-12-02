@@ -1,10 +1,12 @@
 import tempfile
+from datetime import timedelta
 from io import BytesIO
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 from PIL import Image
 
 from .models import Livro, Perfil, Resenha
@@ -108,3 +110,10 @@ class FluxoAutenticadoTests(TestCase):
         self.assertEqual(resp.context['resenhas'][0], antiga)
         self.client.post(url)
         self.assertEqual(antiga.curtidas.count(), 0)
+
+    def test_destaques_so_dos_ultimos_7_dias(self):
+        antiga = Resenha.objects.create(usuario=self.user, livro=self.livro, texto='A', avaliacao=5)
+        nova = Resenha.objects.create(usuario=self.user, livro=self.livro, texto='B', avaliacao=4)
+        Resenha.objects.filter(id=antiga.id).update(data_publicacao=timezone.now() - timedelta(days=8))
+        resp = self.client.get(reverse('core:home'))
+        self.assertEqual(list(resp.context['resenhas']), [nova])
