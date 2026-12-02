@@ -1,6 +1,12 @@
 
 from django.db import models
 from django.conf import settings
+from django.core.exceptions import ValidationError
+
+
+def validar_tamanho_imagem(arquivo):
+    if arquivo.size > 2 * 1024 * 1024:
+        raise ValidationError('A imagem deve ter no máximo 2 MB.')
 
 
 class Perfil(models.Model):
@@ -69,6 +75,12 @@ class Livro(models.Model):
         null=True
     )
 
+    capa_arquivo = models.ImageField(
+        upload_to='capas/',
+        blank=True,
+        validators=[validar_tamanho_imagem]
+    )
+
     nivel_dificuldade = models.CharField(
         max_length=20,
         choices=NIVEIS,
@@ -85,6 +97,10 @@ class Livro(models.Model):
     )
     
     data_cadastro = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def capa_url(self):
+        return self.capa_arquivo.url if self.capa_arquivo else self.capa
 
     def __str__(self):
         return self.titulo

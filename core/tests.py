@@ -1,10 +1,21 @@
+import tempfile
+from io import BytesIO
+
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 from django.urls import reverse
+from PIL import Image
 
 from .models import Livro, Perfil, Resenha
 
 User = get_user_model()
+
+
+def imagem_teste():
+    buffer = BytesIO()
+    Image.new('RGB', (10, 10)).save(buffer, 'PNG')
+    return SimpleUploadedFile('teste.png', buffer.getvalue(), content_type='image/png')
 
 
 class PaginasPublicasTests(TestCase):
@@ -60,3 +71,14 @@ class FluxoAutenticadoTests(TestCase):
         self.user.perfil.save()
         resp = self.client.get(reverse('core:perfil'))
         self.assertContains(resp, 'flagcdn.com/20x15/gb.png')
+
+    @override_settings(MEDIA_ROOT=tempfile.mkdtemp())
+    def test_upload_de_capa(self):
+        dados = {
+            'titulo': 'Iracema', 'autor': 'José de Alencar', 'pais_origem': 'Brasil',
+            'descricao': 'Romance.', 'nivel_dificuldade': 'iniciante',
+        }
+        self.client.post(reverse('core:adicionar_livro'), dados)
+        self.assertFalse(Livro.objects.filter(titulo='Iracema').exists())
+        self.client.post(reverse('core:adicionar_livro'), {**dados, 'capa_arquivo': imagem_teste()})
+        self.assertIn('/media/capas/', Livro.objects.get(titulo='Iracema').capa_url)

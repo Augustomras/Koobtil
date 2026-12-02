@@ -104,7 +104,7 @@ class LivroForm(forms.ModelForm):
     )
 
     capa = forms.URLField(
-        required=True,
+        required=False,
         widget=forms.URLInput(attrs={
             'placeholder': 'Cole o link da capa do livro'
         })
@@ -118,14 +118,20 @@ class LivroForm(forms.ModelForm):
             'pais_origem',
             'descricao',
             'nivel_dificuldade',
-            'capa'
+            'capa',
+            'capa_arquivo'
         ]
 
-        widgets = {
-            'capa': forms.URLInput(attrs={
-                'placeholder': 'Cole o link da capa do livro'
-            })
-        }
+    def clean(self):
+        dados = super().clean()
+
+        if not dados.get('capa') and not dados.get('capa_arquivo'):
+            raise forms.ValidationError('Envie uma imagem ou informe o link da capa.')
+
+        if 'capa' in self.changed_data and 'capa_arquivo' not in self.changed_data:
+            dados['capa_arquivo'] = False
+
+        return dados
 
 
 class ResenhaForm(forms.ModelForm):

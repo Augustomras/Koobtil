@@ -89,8 +89,8 @@
 
                     <div class="search-result-cover cover-purple">
 
-                        {% if livro.capa %}
-                            <img src="{{ livro.capa }}" alt="Capa de {{ livro.titulo }}">
+                        {% if livro.capa_url %}
+                            <img src="{{ livro.capa_url }}" alt="Capa de {{ livro.titulo }}">
                         {% else %}
                             <div class="cover-content">
                                 <h4>{{ livro.titulo }}</h4>

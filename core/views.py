@@ -187,7 +187,7 @@ def explorar(request):
 @login_required
 def adicionar_livro(request):
     if request.method == "POST":
-        form = LivroForm(request.POST)
+        form = LivroForm(request.POST, request.FILES)
 
         if form.is_valid():
             livro = form.save(commit=False)
@@ -214,7 +214,7 @@ def editar_livro(request, livro_id):
         return redirect('core:detalhe_livro', livro_id=livro.id)
 
     if request.method == "POST":
-        form = LivroForm(request.POST, instance=livro)
+        form = LivroForm(request.POST, request.FILES, instance=livro)
 
         if form.is_valid():
             form.save()

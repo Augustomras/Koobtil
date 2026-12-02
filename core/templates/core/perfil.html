@@ -63,8 +63,8 @@
         {% for livro in favoritos %}
             <a href="{% url 'core:detalhe_livro' livro.id %}" class="profile-book-card cover cover-purple">
 
-                {% if livro.capa %}
-                    <img src="{{ livro.capa }}" alt="Capa de {{ livro.titulo }}">
+                {% if livro.capa_url %}
+                    <img src="{{ livro.capa_url }}" alt="Capa de {{ livro.titulo }}">
                 {% else %}
                     <div class="cover-content">
                         <h4>{{ livro.titulo }}</h4>
@@ -92,8 +92,8 @@
 
                     <div class="mini-cover cover-purple">
 
-                        {% if resenha.livro.capa %}
-                            <img src="{{ resenha.livro.capa }}" alt="Capa de {{ resenha.livro.titulo }}">
+                        {% if resenha.livro.capa_url %}
+                            <img src="{{ resenha.livro.capa_url }}" alt="Capa de {{ resenha.livro.titulo }}">
                         {% else %}
                             <i data-lucide="book-open"></i>
                         {% endif %}
