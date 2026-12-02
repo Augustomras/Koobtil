@@ -1,0 +1,7 @@
+<div class="{{ classe }}">
+    {% if usuario.perfil.foto %}
+        <img src="{{ usuario.perfil.foto.url }}" alt="Foto de {{ usuario.username }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    {% else %}
+        {{ usuario.username|slice:":2"|upper }}
+    {% endif %}
+</div>

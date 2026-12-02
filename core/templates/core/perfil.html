@@ -18,9 +18,7 @@
 
         <div class="profile-header-info">
 
-            <div class="avatar avatar-profile bg-purple">
-                {{ leitor.username|slice:":2"|upper }}
-            </div>
+            {% include "core/_avatar.html" with usuario=leitor classe="avatar avatar-profile bg-purple" %}
 
             <div class="profile-details">
                 <h2>{{ perfil.nome_completo }}</h2>
@@ -37,12 +35,19 @@
 
                 <p class="profile-location">
                     <i data-lucide="map-pin"></i>
-                    {{ perfil.get_pais_display }}
+                    {{ perfil.get_pais_display }} {% include "core/_bandeira.html" with perfil=perfil %}
                 </p>
             </div>
 
         </div>
 
+        {% if leitor == request.user %}
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <label for="foto">Foto de perfil (até 2 MB)</label>
+                <input type="file" id="foto" name="foto" accept="image/*" required onchange="this.form.submit()">
+            </form>
+        {% endif %}
 
     </section>
 
@@ -63,8 +68,8 @@
         {% for livro in favoritos %}
             <a href="{% url 'core:detalhe_livro' livro.id %}" class="profile-book-card cover cover-purple">
 
-                {% if livro.capa %}
-                    <img src="{{ livro.capa }}" alt="Capa de {{ livro.titulo }}">
+                {% if livro.capa_url %}
+                    <img src="{{ livro.capa_url }}" alt="Capa de {{ livro.titulo }}">
                 {% else %}
                     <div class="cover-content">
                         <h4>{{ livro.titulo }}</h4>
@@ -92,8 +97,8 @@
 
                     <div class="mini-cover cover-purple">
 
-                        {% if resenha.livro.capa %}
-                            <img src="{{ resenha.livro.capa }}" alt="Capa de {{ resenha.livro.titulo }}">
+                        {% if resenha.livro.capa_url %}
+                            <img src="{{ resenha.livro.capa_url }}" alt="Capa de {{ resenha.livro.titulo }}">
                         {% else %}
                             <i data-lucide="book-open"></i>
                         {% endif %}
@@ -134,6 +139,8 @@
                 <p class="review-text">
                     {{ resenha.texto }}
                 </p>
+
+                {% include "core/_curtir.html" %}
 
                 <!-- DATA -->
                 <small>{{ resenha.data_publicacao|date:"d/m/Y" }}</small>

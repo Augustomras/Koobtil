@@ -9,10 +9,17 @@ import calendar
 from django.utils import timezone #pro desafio 
 from datetime import timedelta #pro dias consecutivos
 
-from .forms import CadastroForm, LivroForm, ResenhaForm, PAISES
+from .forms import CadastroForm, FotoPerfilForm, LivroForm, ResenhaForm, PAISES
 from .models import Livro, Resenha, Perfil, VisualizacaoLivro, Denuncia
 
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST # pro negocio de denuncia do admin la 
+
+def ordenar_por_curtidas(resenhas):
+    return resenhas.annotate(
+        total_curtidas=Count('curtidas')
+    ).prefetch_related('curtidas').order_by('-total_curtidas', '-data_publicacao')
+
 
 def cadastro(request):
     if request.method == 'POST':
@@ -67,9 +74,11 @@ def home(request):
         total_favoritos=Count('favoritado_por')
     ).order_by('-total_favoritos')[:5]
 
-    resenhas = Resenha.objects.select_related(
-        'usuario', 'livro'
-    ).order_by('-data_publicacao')[:5]
+    resenhas = ordenar_por_curtidas(
+        Resenha.objects.filter(
+            data_publicacao__gte=timezone.now() - timedelta(days=7)
+        ).select_related('usuario', 'livro')
+    )[:5]
 
     Usuario = get_user_model()
     leitores = Usuario.objects.filter(is_active=True)
@@ -187,7 +196,7 @@ def explorar(request):
 @login_required
 def adicionar_livro(request):
     if request.method == "POST":
-        form = LivroForm(request.POST)
+        form = LivroForm(request.POST, request.FILES)
 
         if form.is_valid():
             livro = form.save(commit=False)
@@ -214,7 +223,7 @@ def editar_livro(request, livro_id):
         return redirect('core:detalhe_livro', livro_id=livro.id)
 
     if request.method == "POST":
-        form = LivroForm(request.POST, instance=livro)
+        form = LivroForm(request.POST, request.FILES, instance=livro)
 
         if form.is_valid():
             form.save()
@@ -276,9 +285,9 @@ def detalhe_livro(request, livro_id):
         form = ResenhaForm()
 
     # Busca as resenhas relacionadas ao livro
-    resenhas = livro.resenhas.select_related(
-        "usuario"
-    ).order_by("-data_publicacao")
+    resenhas = ordenar_por_curtidas(
+        livro.resenhas.select_related("usuario")
+    )
 
     return render(request, "core/detalhe_livro.html", {
         "livro": livro,
@@ -298,9 +307,9 @@ def perfil_leitor(request, usuario_id):
     }
 )
 
-    resenhas = Resenha.objects.filter(
-        usuario=leitor
-    ).select_related('livro').order_by('-data_publicacao')
+    resenhas = ordenar_por_curtidas(
+        Resenha.objects.filter(usuario=leitor).select_related('livro')
+    )
 
     favoritos = perfil.livros_favoritos.all()
 
@@ -311,6 +320,25 @@ def perfil_leitor(request, usuario_id):
         'total_resenhas': resenhas.count(),
         'favoritos': favoritos,
     })
+
+@login_required
+@require_POST
+def curtir_resenha(request, resenha_id):
+    resenha = get_object_or_404(Resenha, id=resenha_id)
+
+    if resenha.usuario == request.user:
+        messages.error(request, "Você não pode curtir a própria resenha.")
+    elif resenha.curtidas.filter(id=request.user.id).exists():
+        resenha.curtidas.remove(request.user)
+    else:
+        resenha.curtidas.add(request.user)
+
+    destino = request.POST.get('next', '')
+
+    if url_has_allowed_host_and_scheme(destino, allowed_hosts={request.get_host()}):
+        return redirect(destino)
+
+    return redirect('core:detalhe_livro', livro_id=resenha.livro.id)
 
 # Excluir resenha
 @login_required
@@ -369,9 +397,20 @@ def perfil(request):
         }
     )
 
-    resenhas = Resenha.objects.filter(
-        usuario=leitor
-    ).select_related('livro').order_by('-data_publicacao')
+    if request.method == 'POST':
+        form = FotoPerfilForm(request.POST, request.FILES, instance=perfil)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Foto de perfil atualizada!")
+        else:
+            messages.error(request, "Envie uma imagem válida de até 2 MB.")
+
+        return redirect('core:perfil')
+
+    resenhas = ordenar_por_curtidas(
+        Resenha.objects.filter(usuario=leitor).select_related('livro')
+    )
 
     favoritos = perfil.livros_favoritos.all()
 

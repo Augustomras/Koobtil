@@ -43,7 +43,7 @@
 
                     <div class="search-result-info">
 
-                        <h3>{{ leitor.get_full_name|default:leitor.username }}</h3>
+                        <h3>{{ leitor.get_full_name|default:leitor.username }} {% include "core/_bandeira.html" with perfil=leitor.perfil %}</h3>
 
                         <p class="search-result-author">
                             @{{ leitor.username }}
@@ -89,8 +89,8 @@
 
                     <div class="search-result-cover cover-purple">
 
-                        {% if livro.capa %}
-                            <img src="{{ livro.capa }}" alt="Capa de {{ livro.titulo }}">
+                        {% if livro.capa_url %}
+                            <img src="{{ livro.capa_url }}" alt="Capa de {{ livro.titulo }}">
                         {% else %}
                             <div class="cover-content">
                                 <h4>{{ livro.titulo }}</h4>

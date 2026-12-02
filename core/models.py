@@ -1,6 +1,12 @@
 
 from django.db import models
 from django.conf import settings
+from django.core.exceptions import ValidationError
+
+
+def validar_tamanho_imagem(arquivo):
+    if arquivo.size > 2 * 1024 * 1024:
+        raise ValidationError('A imagem deve ter no máximo 2 MB.')
 
 
 class Perfil(models.Model):
@@ -33,6 +39,12 @@ class Perfil(models.Model):
         default='BR'
     )
 
+    foto = models.ImageField(
+        upload_to='perfis/',
+        blank=True,
+        validators=[validar_tamanho_imagem]
+    )
+
     data_criacao = models.DateTimeField(auto_now_add=True)
 
     livros_favoritos = models.ManyToManyField(
@@ -40,6 +52,12 @@ class Perfil(models.Model):
         blank=True,
         related_name='favoritado_por'
     )
+
+    @property
+    def codigo_bandeira(self):
+        if self.pais == 'OUTRO':
+            return ''
+        return 'gb' if self.pais == 'UK' else self.pais.lower()
 
     def __str__(self):
         return self.usuario.username
@@ -63,6 +81,12 @@ class Livro(models.Model):
         null=True
     )
 
+    capa_arquivo = models.ImageField(
+        upload_to='capas/',
+        blank=True,
+        validators=[validar_tamanho_imagem]
+    )
+
     nivel_dificuldade = models.CharField(
         max_length=20,
         choices=NIVEIS,
@@ -79,6 +103,10 @@ class Livro(models.Model):
     )
     
     data_cadastro = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def capa_url(self):
+        return self.capa_arquivo.url if self.capa_arquivo else self.capa
 
     def __str__(self):
         return self.titulo
@@ -100,7 +128,13 @@ class Resenha(models.Model):
         verbose_name="Livro"
     )
 
-    texto = models.TextField(verbose_name="Resenha")
+    texto = models.TextField(max_length=1000, verbose_name="Resenha")
+
+    curtidas = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        blank=True,
+        related_name='resenhas_curtidas'
+    )
 
     avaliacao = models.PositiveSmallIntegerField(
         verbose_name="Avaliação"

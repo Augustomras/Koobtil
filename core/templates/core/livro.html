@@ -34,6 +34,10 @@
     <form class="add-book-form" method="POST" enctype="multipart/form-data">
         {% csrf_token %}
 
+        {{ form.non_field_errors }}
+        {{ form.capa.errors }}
+        {{ form.capa_arquivo.errors }}
+
         <div class="form-group">
             <label for="cover">Link da capa do livro</label>
             <input
@@ -42,9 +46,15 @@
                 name="capa"
                 placeholder="Cole aqui o link da imagem"
                 value="{{ livro.capa|default:'' }}"
-                required
             >
             <small>Adicione o endereço de uma imagem disponível na internet.</small>
+            <img id="cover-preview" alt="Pré-visualização da capa" style="max-width: 160px; border-radius: 12px;" hidden>
+            <small id="cover-status" role="status"></small>
+        </div>
+
+        <div class="form-group">
+            <label for="cover-file">Ou envie uma imagem (até 2 MB)</label>
+            <input type="file" id="cover-file" name="capa_arquivo" accept="image/*">
         </div>
 
         <div class="form-group">
@@ -122,5 +132,43 @@
     </form>
 
 </div>
+
+<script>
+    const coverInput = document.getElementById('cover');
+    const coverPreview = document.getElementById('cover-preview');
+    const coverStatus = document.getElementById('cover-status');
+    const coverFile = document.getElementById('cover-file');
+    const capaSalva = '{% if livro.capa_arquivo %}{{ livro.capa_arquivo.url|escapejs }}{% endif %}';
+
+    coverPreview.addEventListener('load', function () {
+        coverPreview.hidden = false;
+        coverStatus.textContent = '';
+    });
+
+    coverPreview.addEventListener('error', function () {
+        coverPreview.hidden = true;
+        coverStatus.textContent = 'Não foi possível carregar a imagem. Verifique o link.';
+    });
+
+    function atualizarCapa() {
+        const url = coverFile.files[0]
+            ? URL.createObjectURL(coverFile.files[0])
+            : coverInput.value.trim() || capaSalva;
+
+        coverPreview.hidden = true;
+        coverStatus.textContent = url ? 'Carregando imagem...' : '';
+
+        if (url) {
+            coverPreview.src = url;
+        } else {
+            coverPreview.removeAttribute('src');
+        }
+    }
+
+    coverInput.addEventListener('change', atualizarCapa);
+    coverFile.addEventListener('change', atualizarCapa);
+
+    atualizarCapa();
+</script>
 
 {% endblock %}
