@@ -157,6 +157,7 @@ def home(request):
         'desafio': desafio,
         'progresso': progresso,
         'porcentagem': porcentagem,
+        'faltam': desafio['meta'] - progresso,
         'dias_restantes': dias_restantes,
         'sequencia': sequencia,
         'livros_populares': livros_populares,

@@ -370,7 +370,7 @@
             </p>
 
             <div class="progress-bar-bg">
-                <div class="progress-bar-fill"></div>
+                <div class="progress-bar-fill" style="--progresso: {{ porcentagem }}%;"></div>
             </div>
 
             <p class="challenge-status">
@@ -388,7 +388,7 @@
 
                 <p class="challenge-status">
 
-                    Faltam {{ desafio.meta|add:"-"|add:progresso }} para completar ·
+                    Faltam {{ faltam }} para completar ·
 
                     {% if dias_restantes == 0 %}
                         Último dia!
