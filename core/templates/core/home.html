@@ -76,7 +76,7 @@
                                 {{ leitor.username|slice:":2"|upper }}
                             </div>
 
-                            <span>{{ leitor.username }}</span>
+                            <span>{{ leitor.username }} {% include "core/_bandeira.html" with perfil=leitor.perfil %}</span>
 
                         </div>
 
@@ -173,7 +173,7 @@
                                 <div class="user-name">
 
                                     <a href="{% url 'core:perfil_leitor' resenha.usuario.id %}" class="user-name">
-                                        <strong>{{ resenha.usuario.username }}</strong>
+                                        <strong>{{ resenha.usuario.username }}</strong> {% include "core/_bandeira.html" with perfil=resenha.usuario.perfil %}
                                     </a>
 
                                 </div>

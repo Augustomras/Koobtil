@@ -54,3 +54,9 @@ class FluxoAutenticadoTests(TestCase):
         resp = self.client.get(reverse('core:home'))
         self.assertGreater(resp.context['porcentagem'], 0)
         self.assertContains(resp, f"--progresso: {resp.context['porcentagem']}%;")
+
+    def test_bandeira_do_pais_do_leitor(self):
+        self.user.perfil.pais = 'UK'
+        self.user.perfil.save()
+        resp = self.client.get(reverse('core:perfil'))
+        self.assertContains(resp, 'flagcdn.com/20x15/gb.png')

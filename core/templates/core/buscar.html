@@ -43,7 +43,7 @@
 
                     <div class="search-result-info">
 
-                        <h3>{{ leitor.get_full_name|default:leitor.username }}</h3>
+                        <h3>{{ leitor.get_full_name|default:leitor.username }} {% include "core/_bandeira.html" with perfil=leitor.perfil %}</h3>
 
                         <p class="search-result-author">
                             @{{ leitor.username }}

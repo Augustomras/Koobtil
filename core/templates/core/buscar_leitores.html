@@ -23,7 +23,7 @@
                         {{ leitor.username|first|upper }}
                     </div>
 
-                    <span>{{ leitor.get_full_name|default:leitor.username }}</span>
+                    <span>{{ leitor.get_full_name|default:leitor.username }} {% include "core/_bandeira.html" with perfil=leitor.perfil %}</span>
 
                     <small>@{{ leitor.username }}</small>
 

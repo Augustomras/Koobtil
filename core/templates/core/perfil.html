@@ -37,7 +37,7 @@
 
                 <p class="profile-location">
                     <i data-lucide="map-pin"></i>
-                    {{ perfil.get_pais_display }}
+                    {{ perfil.get_pais_display }} {% include "core/_bandeira.html" with perfil=perfil %}
                 </p>
             </div>
 

@@ -41,6 +41,12 @@ class Perfil(models.Model):
         related_name='favoritado_por'
     )
 
+    @property
+    def codigo_bandeira(self):
+        if self.pais == 'OUTRO':
+            return ''
+        return 'gb' if self.pais == 'UK' else self.pais.lower()
+
     def __str__(self):
         return self.usuario.username
 

@@ -45,6 +45,8 @@
                 required
             >
             <small>Adicione o endereço de uma imagem disponível na internet.</small>
+            <img id="cover-preview" alt="Pré-visualização da capa" style="max-width: 160px; border-radius: 12px;" hidden>
+            <small id="cover-status" role="status"></small>
         </div>
 
         <div class="form-group">
@@ -122,5 +124,38 @@
     </form>
 
 </div>
+
+<script>
+    const coverInput = document.getElementById('cover');
+    const coverPreview = document.getElementById('cover-preview');
+    const coverStatus = document.getElementById('cover-status');
+
+    coverPreview.addEventListener('load', function () {
+        coverPreview.hidden = false;
+        coverStatus.textContent = '';
+    });
+
+    coverPreview.addEventListener('error', function () {
+        coverPreview.hidden = true;
+        coverStatus.textContent = 'Não foi possível carregar a imagem. Verifique o link.';
+    });
+
+    function atualizarCapa() {
+        const url = coverInput.value.trim();
+
+        coverPreview.hidden = true;
+        coverStatus.textContent = url ? 'Carregando imagem...' : '';
+
+        if (url) {
+            coverPreview.src = url;
+        } else {
+            coverPreview.removeAttribute('src');
+        }
+    }
+
+    coverInput.addEventListener('change', atualizarCapa);
+
+    atualizarCapa();
+</script>
 
 {% endblock %}
