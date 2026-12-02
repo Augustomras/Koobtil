@@ -209,7 +209,7 @@
                         data-target="password"
                         aria-label="Mostrar senha"
                     >
-                        <i data-lucide="eye"></i>
+                        <i data-lucide="eye-off"></i>
                     </button>
                 </div>
             </div>
@@ -235,7 +235,7 @@
                         data-target="password2"
                         aria-label="Mostrar senha"
                     >
-                        <i data-lucide="eye"></i>
+                        <i data-lucide="eye-off"></i>
                     </button>
                 </div>
 
@@ -295,11 +295,11 @@
 
                 if (input.type === 'password') {
                     input.type = 'text';
-                    this.innerHTML = '<i data-lucide="eye-off"></i>';
+                    this.innerHTML = '<i data-lucide="eye"></i>';
                     this.setAttribute('aria-label', 'Esconder senha');
                 } else {
                     input.type = 'password';
-                    this.innerHTML = '<i data-lucide="eye"></i>';
+                    this.innerHTML = '<i data-lucide="eye-off"></i>';
                     this.setAttribute('aria-label', 'Mostrar senha');
                 }
 

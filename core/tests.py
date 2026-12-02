@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Livro, Perfil
+from .models import Livro, Perfil, Resenha
 
 User = get_user_model()
 
@@ -48,3 +48,9 @@ class FluxoAutenticadoTests(TestCase):
     def test_usuario_comum_nao_exclui_livro(self):
         self.client.post(reverse('core:excluir_livro', args=[self.livro.id]))
         self.assertTrue(Livro.objects.filter(id=self.livro.id).exists())
+
+    def test_desafio_mensal_avanca_com_resenhas(self):
+        Resenha.objects.create(usuario=self.user, livro=self.livro, texto='Ótimo', avaliacao=5)
+        resp = self.client.get(reverse('core:home'))
+        self.assertGreater(resp.context['porcentagem'], 0)
+        self.assertContains(resp, f"--progresso: {resp.context['porcentagem']}%;")
