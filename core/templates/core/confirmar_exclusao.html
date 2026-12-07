@@ -26,8 +26,8 @@
         <div class="modal-book-preview">
 
             <div class="mini-cover flex-shrink-0">
-                {% if resenha.livro.capa %}
-                    <img src="{{ resenha.livro.capa }}" alt="Capa de {{ resenha.livro.titulo }}">
+                {% if resenha.livro.capa_url %}
+                    <img src="{{ resenha.livro.capa_url }}" alt="Capa de {{ resenha.livro.titulo }}">
                 {% else %}
                     <i data-lucide="book-open"></i>
                 {% endif %}

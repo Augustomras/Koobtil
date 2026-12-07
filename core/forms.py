@@ -93,6 +93,16 @@ PAISES = [
     'Austrália', 'Fiji', 'Nova Zelândia', 'Papua-Nova Guiné'
 ]
 
+class FotoPerfilForm(forms.ModelForm):
+
+    class Meta:
+        model = Perfil
+        fields = ['foto']
+        widgets = {
+            'foto': forms.FileInput(attrs={'accept': 'image/*'})
+        }
+
+
 class LivroForm(forms.ModelForm):
 
     pais_origem = forms.CharField(
@@ -104,7 +114,7 @@ class LivroForm(forms.ModelForm):
     )
 
     capa = forms.URLField(
-        required=True,
+        required=False,
         widget=forms.URLInput(attrs={
             'placeholder': 'Cole o link da capa do livro'
         })
@@ -118,17 +128,38 @@ class LivroForm(forms.ModelForm):
             'pais_origem',
             'descricao',
             'nivel_dificuldade',
-            'capa'
+            'capa',
+            'capa_arquivo'
         ]
 
-        widgets = {
-            'capa': forms.URLInput(attrs={
-                'placeholder': 'Cole o link da capa do livro'
-            })
-        }
+    def clean(self):
+        dados = super().clean()
+
+        if not dados.get('capa') and not dados.get('capa_arquivo'):
+            raise forms.ValidationError('Envie uma imagem ou informe o link da capa.')
+
+        if 'capa' in self.changed_data and 'capa_arquivo' not in self.changed_data:
+            dados['capa_arquivo'] = False
+
+        return dados
+
+
+class TextoResenhaField(forms.CharField):
+
+    def to_python(self, value):
+        return super().to_python(value).replace(chr(13) + chr(10), chr(10))
 
 
 class ResenhaForm(forms.ModelForm):
+
+    texto = TextoResenhaField(
+        label='Resenha',
+        max_length=1000,
+        widget=forms.Textarea(attrs={
+            'placeholder': 'Escreva uma resenha sobre o livro...',
+            'rows': 4
+        })
+    )
 
     avaliacao = forms.ChoiceField(
         choices=[
@@ -153,10 +184,3 @@ class ResenhaForm(forms.ModelForm):
             'avaliacao',
             'idioma'
         ]
-
-        widgets = {
-            'texto': forms.Textarea(attrs={
-                'placeholder': 'Escreva uma resenha sobre o livro...',
-                'rows': 4
-            })
-        }

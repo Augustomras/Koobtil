@@ -144,7 +144,7 @@
                         aria-label="Mostrar senha"
                         tabindex="-1"
                     >
-                        <i data-lucide="eye"></i>
+                        <i data-lucide="eye-off"></i>
                     </button>
                 </div>
             </div>
@@ -191,8 +191,8 @@
             passwordInput.type = mostrando ? 'text' : 'password';
 
             togglePassword.innerHTML = mostrando
-                ? '<i data-lucide="eye-off"></i>'
-                : '<i data-lucide="eye"></i>';
+                ? '<i data-lucide="eye"></i>'
+                : '<i data-lucide="eye-off"></i>';
 
             togglePassword.setAttribute(
                 'aria-label',

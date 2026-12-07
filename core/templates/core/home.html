@@ -72,11 +72,9 @@
 
                         <div class="reader-item">
 
-                            <div class="avatar bg-purple">
-                                {{ leitor.username|slice:":2"|upper }}
-                            </div>
+                            {% include "core/_avatar.html" with usuario=leitor classe="avatar bg-purple" %}
 
-                            <span>{{ leitor.username }}</span>
+                            <span>{{ leitor.username }} {% include "core/_bandeira.html" with perfil=leitor.perfil %}</span>
 
                         </div>
 
@@ -118,8 +116,8 @@
 
                             <div class="cover cover-purple">
 
-                                {% if livro.capa %}
-                                    <img src="{{ livro.capa }}" alt="Capa de {{ livro.titulo }}">
+                                {% if livro.capa_url %}
+                                    <img src="{{ livro.capa_url }}" alt="Capa de {{ livro.titulo }}">
                                 {% else %}
                                     <div class="cover-content">
                                         <h4>{{ livro.titulo }}</h4>
@@ -152,7 +150,7 @@
         <section class="section">
 
             <div class="section-header">
-                <h3>Resenhas recentes</h3>
+                <h3>Resenhas em destaque</h3>
             </div>
 
             {% for resenha in resenhas %}
@@ -164,16 +162,14 @@
 
                         <div class="user-info">
 
-                            <div class="avatar bg-magenta">
-                                {{ resenha.usuario.username|slice:":2"|upper }}
-                            </div>
+                            {% include "core/_avatar.html" with usuario=resenha.usuario classe="avatar bg-magenta" %}
 
                             <div>
 
                                 <div class="user-name">
 
                                     <a href="{% url 'core:perfil_leitor' resenha.usuario.id %}" class="user-name">
-                                        <strong>{{ resenha.usuario.username }}</strong>
+                                        <strong>{{ resenha.usuario.username }}</strong> {% include "core/_bandeira.html" with perfil=resenha.usuario.perfil %}
                                     </a>
 
                                 </div>
@@ -220,8 +216,8 @@
 
                         <div class="mini-cover cover-purple">
 
-                            {% if resenha.livro.capa %}
-                                <img src="{{ resenha.livro.capa }}" alt="Capa de {{ resenha.livro.titulo }}">
+                            {% if resenha.livro.capa_url %}
+                                <img src="{{ resenha.livro.capa_url }}" alt="Capa de {{ resenha.livro.titulo }}">
                             {% else %}
                                 <i data-lucide="book-open"></i>
                             {% endif %}
@@ -262,6 +258,8 @@
                     <p class="review-text">
                         {{ resenha.texto }}
                     </p>
+
+                    {% include "core/_curtir.html" %}
 
                     <!-- DENUNCIAR RESENHA -->
                     {% if resenha.usuario != request.user %}
@@ -304,7 +302,7 @@
 
             {% empty %}
 
-                <p>Nenhuma resenha cadastrada ainda.</p>
+                <p>Nenhuma resenha nos últimos 7 dias.</p>
 
             {% endfor %}
 
@@ -331,8 +329,8 @@
 
                             <div class="mini-cover cover-gold flex-shrink-0">
 
-                                {% if livro.capa %}
-                                    <img src="{{ livro.capa }}" alt="Capa de {{ livro.titulo }}">
+                                {% if livro.capa_url %}
+                                    <img src="{{ livro.capa_url }}" alt="Capa de {{ livro.titulo }}">
                                 {% else %}
                                     <i data-lucide="book-open"></i>
                                 {% endif %}
@@ -370,7 +368,7 @@
             </p>
 
             <div class="progress-bar-bg">
-                <div class="progress-bar-fill"></div>
+                <div class="progress-bar-fill" style="--progresso: {{ porcentagem }}%;"></div>
             </div>
 
             <p class="challenge-status">
@@ -388,7 +386,7 @@
 
                 <p class="challenge-status">
 
-                    Faltam {{ desafio.meta|add:"-"|add:progresso }} para completar ·
+                    Faltam {{ faltam }} para completar ·
 
                     {% if dias_restantes == 0 %}
                         Último dia!
