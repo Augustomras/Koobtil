@@ -117,3 +117,19 @@ class FluxoAutenticadoTests(TestCase):
         Resenha.objects.filter(id=antiga.id).update(data_publicacao=timezone.now() - timedelta(days=8))
         resp = self.client.get(reverse('core:home'))
         self.assertEqual(list(resp.context['resenhas']), [nova])
+
+
+class CadastroEnvioDuploTests(TestCase):
+    def test_segundo_envio_nao_mostra_erro_de_usuario_existente(self):
+        dados = {
+            'nome_completo': 'Ana Teste', 'username': 'ana', 'email': 'ana@example.com',
+            'pais': 'BR', 'password1': 'Senha-forte-123', 'password2': 'Senha-forte-123',
+        }
+        url = reverse('core:cadastro')
+
+        r1 = self.client.post(url, dados)
+        r2 = self.client.post(url, dados)  # reenvio (duplo clique)
+
+        self.assertRedirects(r1, reverse('core:home'))
+        self.assertRedirects(r2, reverse('core:home'))
+        self.assertEqual(get_user_model().objects.filter(username='ana').count(), 1)

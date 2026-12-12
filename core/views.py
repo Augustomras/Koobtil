@@ -22,6 +22,10 @@ def ordenar_por_curtidas(resenhas):
 
 
 def cadastro(request):
+    # Reenvio (duplo clique) ou usuário já logado: não revalida nem mostra erro.
+    if request.user.is_authenticated:
+        return redirect('core:home')
+
     if request.method == 'POST':
         form = CadastroForm(request.POST)
 

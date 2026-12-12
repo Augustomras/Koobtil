@@ -2,6 +2,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
+from django.db import transaction
 from .models import Perfil, Livro, Resenha
 from django.conf import settings
 
@@ -50,13 +51,14 @@ class CadastroForm(UserCreationForm):
         usuario.email = self.cleaned_data['email']
 
         if commit:
-            usuario.save()
+            with transaction.atomic():
+                usuario.save()
 
-            Perfil.objects.create(
-                usuario=usuario,
-                nome_completo=self.cleaned_data['nome_completo'],
-                pais=self.cleaned_data['pais']
-            )
+                Perfil.objects.create(
+                    usuario=usuario,
+                    nome_completo=self.cleaned_data['nome_completo'],
+                    pais=self.cleaned_data['pais']
+                )
 
         return usuario
 PAISES = [

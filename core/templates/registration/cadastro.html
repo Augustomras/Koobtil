@@ -363,6 +363,12 @@
 
         verificarFormulario();
 
+        // Evita envio duplo (duplo clique / Enter + clique)
+        document.getElementById('form-cadastro').addEventListener('submit', function () {
+            button.disabled = true;
+            button.textContent = 'Criando conta...';
+        });
+
     </script>
 
 </body>
