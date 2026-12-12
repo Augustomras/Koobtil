@@ -1,8 +1,10 @@
+import re
 import tempfile
 from datetime import timedelta
 from io import BytesIO
 
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -30,6 +32,27 @@ class PaginasPublicasTests(TestCase):
         resp = self.client.get(reverse('core:home'))
         self.assertEqual(resp.status_code, 302)
         self.assertIn(reverse('login'), resp['Location'])
+
+
+class RecuperarSenhaTests(TestCase):
+    def test_fluxo_completo(self):
+        User.objects.create_user('ana', 'ana@example.com', 'senha-antiga-123')
+        resp = self.client.post(reverse('password_reset'), {'email': 'ana@example.com'})
+        self.assertRedirects(resp, reverse('password_reset_done'))
+        link = re.search(r'http://testserver(\S+)', mail.outbox[0].body)[1]
+
+        form_url = self.client.get(link)['Location']
+        self.assertContains(self.client.get(form_url), 'new_password1')
+        nova = 'outra-senha-forte-456'
+        resp = self.client.post(form_url, {'new_password1': nova, 'new_password2': nova})
+        self.assertRedirects(resp, reverse('password_reset_complete'))
+        self.assertTrue(self.client.login(username='ana', password=nova))
+        self.assertContains(self.client.get(link, follow=True), 'inválido ou expirou')
+
+    def test_email_desconhecido_nao_revela_nem_envia(self):
+        resp = self.client.post(reverse('password_reset'), {'email': 'x@example.com'})
+        self.assertRedirects(resp, reverse('password_reset_done'))
+        self.assertEqual(len(mail.outbox), 0)
 
 
 class FluxoAutenticadoTests(TestCase):

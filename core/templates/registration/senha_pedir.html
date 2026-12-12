@@ -1,0 +1,22 @@
+{% extends 'registration/senha_base.html' %}
+
+{% block titulo %}Recuperar senha{% endblock %}
+{% block cabecalho %}Recuperar senha{% endblock %}
+{% block subtitulo %}Informe o e-mail da sua conta e enviaremos um link para criar uma nova senha.{% endblock %}
+
+{% block conteudo %}
+<form class="auth-form" method="post">
+    {% csrf_token %}
+    {% for campo in form %}{% for erro in campo.errors %}
+        <p role="alert" style="color: #b91c1c; background: #fee2e2; padding: 12px 16px; border-radius: 12px; font-size: 13px;">{{ erro }}</p>
+    {% endfor %}{% endfor %}
+    <div class="form-group">
+        <label for="id_email">E-mail</label>
+        <div class="input-field">
+            <i data-lucide="mail"></i>
+            <input type="email" id="id_email" name="email" autocomplete="email" required>
+        </div>
+    </div>
+    <button type="submit" class="btn-primary-auth">Enviar link</button>
+</form>
+{% endblock %}

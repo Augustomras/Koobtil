@@ -1,0 +1,9 @@
+{% extends 'registration/senha_base.html' %}
+
+{% block titulo %}Senha alterada{% endblock %}
+{% block cabecalho %}Senha alterada{% endblock %}
+{% block subtitulo %}Agora você já pode entrar com a nova senha.{% endblock %}
+
+{% block conteudo %}
+<p class="auth-footer-text"><a href="{% url 'login' %}">Entrar</a></p>
+{% endblock %}

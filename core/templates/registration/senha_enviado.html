@@ -1,0 +1,9 @@
+{% extends 'registration/senha_base.html' %}
+
+{% block titulo %}Verifique seu e-mail{% endblock %}
+{% block cabecalho %}Verifique seu e-mail{% endblock %}
+{% block subtitulo %}Se houver uma conta com esse e-mail, o link chegará em instantes. Confira também a caixa de spam.{% endblock %}
+
+{% block conteudo %}
+<p class="auth-footer-text"><a href="{% url 'login' %}">Voltar para o login</a></p>
+{% endblock %}
